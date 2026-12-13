@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraftBoard — Fearless Draft &amp; Macro Scouting Organizer</title>
+<meta name="description" content="Offline fearless-draft series tracker, pick/ban board, synergy/counter scoring and opponent tendency profiler for MOBA coaches. Bundled data is synthetic; import your own CSV.">
+<style>
+:root{--bg:#0b1020;--panel:#131a30;--panel2:#1a2340;--line:#2a3560;--text:#eef1ff;--muted:#9aa6cc;--blue:#3b82f6;--red:#ef4444;--gold:#f5c451;--green:#34d399;--radius:14px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1100px 500px at 20% -10%,#1d2a5e 0,var(--bg) 55%);color:var(--text)}
+a{color:#93c5fd}header{padding:22px 20px 8px;max-width:1440px;margin:auto}
+h1{margin:0;font-size:30px;letter-spacing:.2px}h1 .accent{color:var(--gold)}
+.sub{color:var(--muted);margin:6px 0 0;max-width:900px;line-height:1.5}
+.badge{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);margin-right:6px}
+main{max-width:1440px;margin:auto;padding:14px 20px 40px;display:grid;grid-template-columns:1fr 380px;gap:16px}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:17px}.panel h3{margin:14px 0 8px;font-size:14px;color:var(--gold)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+input,select,textarea{background:#0d1430;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+button{background:#24305c;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
+button:hover{border-color:var(--gold)}button.primary{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+button.blueBtn{background:#1d3a75}button.redBtn{background:#5c1d24}button.active{outline:2px solid var(--gold)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+.card{background:#0d1430;border:1px solid var(--line);border-radius:11px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.card:hover{border-color:var(--gold)}.card.disabled{opacity:.38;cursor:not-allowed}
+.card .name{font-weight:700;font-size:14px}.card .meta{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45}
+.tag{display:inline-block;background:#1e2a52;border-radius:999px;padding:0 7px;font-size:11px;margin:2px 2px 0 0;color:#c7d2fe}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.boards{grid-template-columns:1fr}}
+.team h3{margin-top:0}.team.blue h3{color:#93c5fd}.team.red h3{color:#fca5a5}
+.slot{display:flex;justify-content:space-between;align-items:center;background:#0d1430;border:1px dashed var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px;min-height:38px}
+.slot.filled{border-style:solid}.slot .role{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.slot button{padding:2px 8px;font-size:12px}
+.fearless{display:flex;flex-wrap:wrap;gap:6px}.fearless span{background:#3a2b12;color:#fcd34d;border:1px solid #6b5216;border-radius:999px;padding:3px 10px;font-size:12px;text-decoration:line-through}
+.rec{border-left:3px solid var(--gold);background:#0d1430;border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:9px}
+.rec .score{float:right;font-weight:800;color:var(--gold);font-size:18px}
+.rec ul{margin:6px 0 0;padding-left:17px;color:var(--muted);font-size:13px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}.bar{height:8px;background:#0d1430;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold))}
+.note{color:var(--muted);font-size:13px;line-height:1.55}.warn{color:#fcd34d}
+#status{font-size:13px;color:var(--green);min-height:18px;margin-top:8px}
+footer{max-width:1440px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:12px;line-height:1.6}
+#printReport{display:none}
+@media print{body{background:#fff;color:#111}header,main,footer{display:none!important}#printReport{display:block;padding:24px;font-family:Georgia,serif}
+#printReport h1{font-size:24px}#printReport table{font-size:12px}#printReport th,#printReport td{border-bottom:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Draft<span class="accent">Board</span></h1>
+  <p class="sub">Fearless-draft series tracker, pick/ban board, synergy &amp; counter scoring, and opponent
+  tendency profiler for MOBA coaches and analysts. Fully offline, single file — no account, no network.</p>
+  <p><span class="badge">Bundled data: SYNTHETIC archetypes</span><span class="badge">Import your own champion CSV</span><span class="badge">Works offline</span></p>
+</header>
+
+<main>
+<div>
+  <section class="panel" aria-label="Series setup">
+    <h2>1 · Series setup</h2>
+    <div class="row">
+      <div><label for="seriesName">Series name</label><input id="seriesName" value="Playoff Semifinal — Best of 5"></div>
+      <div><label for="ourTeam">Our team</label><input id="ourTeam" value="Us"></div>
+      <div><label for="oppTeam">Opponent</label><input id="oppTeam" value="Opponent"></div>
+      <div><label for="ourSide">Our side this game</label>
+        <select id="ourSide"><option>Blue</option><option>Red</option></select></div>
+    </div>
+    <p class="note" id="gameLabel"></p>
+    <div class="btnrow">
+      <button class="primary" id="completeGameBtn">✓ Complete game → apply fearless bans</button>
+      <button id="undoGameBtn">↩ Undo last completed game</button>
+      <button id="clearBoardBtn">Clear current board</button>
+      <button id="resetBtn">Reset whole series</button>
+    </div>
+    <h3>🚫 Fearless-banned for the rest of the series <span class="note">(picked in earlier games)</span></h3>
+    <div class="fearless" id="fearlessTray"><span style="text-decoration:none;background:none;border:none;color:var(--muted)">None yet — complete a game first.</span></div>
+    <div id="status" role="status"></div>
+  </section>
+
+  <section class="panel" aria-label="Draft board">
+    <h2>2 · Pick / ban board</h2>
+    <p class="note">Choose an assignment mode, then click a card in the pool. Click ✕ on a slot to clear it.</p>
+    <div class="btnrow" id="modeRow">
+      <button data-mode="bluePick" class="blueBtn active">🔵 Blue pick</button>
+      <button data-mode="redPick" class="redBtn">🔴 Red pick</button>
+      <button data-mode="blueBan" class="blueBtn">🔵 Blue ban</button>
+      <button data-mode="redBan" class="redBtn">🔴 Red ban</button>
+    </div>
+    <div class="boards" style="margin-top:14px">
+      <div class="team blue"><h3>🔵 Blue side</h3><div id="blueSlots"></div><h3>Bans</h3><div id="blueBanSlots"></div></div>
+      <div class="team red"><h3>🔴 Red side</h3><div id="redSlots"></div><h3>Bans</h3><div id="redBanSlots"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Champion pool">
+    <h2>3 · Archetype pool <span class="note" id="poolCount"></span></h2>
+    <div class="row"><div><label for="search">Search</label><input id="search" placeholder="e.g. Siege, engage, AP…"></div></div>
+    <div class="tabs" id="roleTabs"></div>
+    <div class="pool" id="pool"></div>
+  </section>
+</div>
+
+<aside>
+  <section class="panel" aria-label="Recommendations">
+    <h2>⭐ Draft recommendations</h2>
+    <p class="note">Ranked for <strong id="recFor">our next pick</strong> by base power, synergy with our picks,
+    counters into their picks, damage balance, CC and role need. Every score explains itself.</p>
+    <div id="recs"></div>
+  </section>
+
+  <section class="panel" aria-label="Opponent tendency profiler">
+    <h2>🔎 Opponent tendency profiler</h2>
+    <p class="note" id="tendencyNote"></p>
+    <div id="tendency"></div>
+    <div class="btnrow"><button id="loadSampleHistoryBtn">Load synthetic opponent history</button></div>
+  </section>
+
+  <section class="panel" aria-label="Import and export">
+    <h2>💾 Import / export</h2>
+    <p class="note">Champion CSV columns: <code>name,role,power,early,late,cc,damage,tags</code> (tags separated by <code>|</code>).
+    Match-history CSV columns: <code>game,side,firstPick,picks,bans,result</code> (picks/bans separated by <code>|</code>).
+    Series JSON round-trips the whole board. See <code>sample-data.csv</code> in the repo.</p>
+    <label for="fileInput">Import CSV or JSON</label>
+    <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json">
+    <div class="btnrow">
+      <button id="exportJsonBtn">Export series JSON</button>
+      <button id="exportCsvBtn">Export series CSV</button>
+      <button id="exportPoolBtn">Export pool CSV</button>
+      <button class="primary" id="printBtn">🖨 Printable scouting report</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Series history">
+    <h2>📋 Series history</h2>
+    <div id="history"><p class="note">No completed games yet.</p></div>
+  </section>
+</aside>
+</main>
+
+<footer>
+  DraftBoard is an original, unofficial coaching tool. It contains no third-party game names, artwork or assets:
+  bundled entries are generic synthetic archetypes (e.g. “Siege Marksman”) with invented stats, clearly labelled synthetic.
+  Coaches can import their own roster/data via CSV. Not affiliated with or endorsed by any game publisher.
+</footer>
+
+<div id="printReport"></div>
+
+<script>
+"use strict";
+/* === CORE START === */
+/* Pure logic: no DOM access in this section, so Node tests can extract and run it. */
+var DraftCore = (function () {
+  var ROLES = ["Top", "Jungle", "Mid", "Bottom", "Support"];
+
+  /* SYNTHETIC bundled archetypes — generic names, invented stats. Not real game data. */
+  function c(name, role, power, early, late, cc, damage, tags) {
+    return { name: name, roles: [role], power: power, early: early, late: late, cc: cc, damage: damage, tags: tags };
+  }
+  var SYNTHETIC_POOL = [
+    c("Bulwark Titan","Top",7,6,7,9,"AD",["tank","engage","cc","teamfight"]),
+    c("Splitblade Duelist","Top",8,7,8,3,"AD",["split","dps","mobility"]),
+    c("Thorn Warden","Top",6,5,8,7,"AP",["tank","cc","peel"]),
+    c("Skyfall Bruiser","Top",8,8,6,6,"AD",["engage","burst","mobility"]),
+    c("Ironwood Sentinel","Top",6,4,9,8,"AP",["tank","peel","scaling","cc"]),
+    c("Rift Reaver","Top",7,9,5,4,"AD",["early","burst","pick"]),
+    c("Shadow Stalker","Jungle",8,9,5,4,"AD",["early","pick","burst","mobility"]),
+    c("Grove Keeper","Jungle",6,5,8,8,"AP",["cc","peel","teamfight","heal"]),
+    c("Ember Charger","Jungle",7,8,6,7,"AD",["engage","cc","early"]),
+    c("Tide Hunter","Jungle",7,7,7,6,"AP",["pick","mobility","burst"]),
+    c("Stonebreaker","Jungle",7,6,7,9,"AD",["tank","engage","cc"]),
+    c("Mist Runner","Jungle",6,6,8,5,"AP",["scaling","dps","mobility"]),
+    c("Arcane Artillery","Mid",8,5,9,4,"AP",["poke","scaling","dps"]),
+    c("Void Weaver","Mid",8,6,8,7,"AP",["burst","cc","pick"]),
+    c("Blade Dancer","Mid",8,7,7,3,"AD",["mobility","burst","dps"]),
+    c("Chrono Sage","Mid",7,5,9,8,"AP",["cc","peel","scaling","shield"]),
+    c("Ember Oracle","Mid",7,8,6,6,"AP",["early","poke","burst"]),
+    c("Frostbound Hexer","Mid",6,6,8,9,"AP",["cc","peel","poke"]),
+    c("Siege Marksman","Bottom",8,4,10,2,"AD",["scaling","dps","poke"]),
+    c("Gale Sharpshooter","Bottom",7,7,7,4,"AD",["mobility","dps","early"]),
+    c("Void Archer","Bottom",7,5,9,5,"AP",["scaling","poke","dps"]),
+    c("Powder Cannoneer","Bottom",8,6,8,3,"AD",["burst","teamfight","dps"]),
+    c("Starlight Ranger","Bottom",6,8,6,6,"AD",["early","cc","pick"]),
+    c("Venom Spitter","Bottom",7,7,7,3,"AP",["dps","poke","early"]),
+    c("Dawn Guardian","Support",6,6,7,7,"AP",["peel","shield","heal","cc"]),
+    c("Wave Mender","Support",6,5,8,6,"AP",["heal","peel","scaling"]),
+    c("Hookmaster","Support",7,9,5,9,"AD",["pick","cc","early","engage"]),
+    c("Lantern Keeper","Support",6,6,8,7,"AP",["shield","peel","cc"]),
+    c("Thorncaller","Support",6,7,7,8,"AP",["cc","poke","pick"]),
+    c("Aegis Herald","Support",7,5,8,8,"AD",["engage","tank","shield","teamfight"])
+  ];
+
+  /* Synthetic counter edges: [attacker, defender, bonus]. Invented for the demo pool. */
+  var SYNTHETIC_COUNTERS = [
+    ["Hookmaster","Siege Marksman",3],["Shadow Stalker","Arcane Artillery",3],
+    ["Bulwark Titan","Blade Dancer",2.5],["Frostbound Hexer","Skyfall Bruiser",2.5],
+    ["Splitblade Duelist","Ironwood Sentinel",2.5],["Gale Sharpshooter","Powder Cannoneer",2],
+    ["Void Weaver","Chrono Sage",2],["Ember Charger","Mist Runner",2],
+    ["Thorn Warden","Rift Reaver",2],["Starlight Ranger","Venom Spitter",2],
+    ["Dawn Guardian","Hookmaster",2.5],["Tide Hunter","Grove Keeper",2]
+  ];
+
+  /* Tag-pair synergy weights (unordered). */
+  var SYNERGY_PAIRS = {
+    "engage|teamfight":2.2,"engage|burst":1.6,"cc|burst":1.4,"cc|dps":1.2,
+    "peel|scaling":2.4,"shield|scaling":1.8,"heal|tank":1.4,"pick|burst":1.8,
+    "poke|poke":1.2,"engage|cc":1.2,"tank|dps":1.2,"early|early":1.0,
+    "split|poke":1.2,"mobility|pick":1.0,"peel|dps":1.6
+  };
+  function pairKey(a,b){ return a<b ? a+"|"+b : b+"|"+a; }
+
+  function synergyBetween(a,b){
+    var total=0, hits=[];
+    (a.tags||[]).forEach(function(t1){ (b.tags||[]).forEach(function(t2){
+      var w=SYNERGY_PAIRS[pairKey(t1,t2)];
+      if(w){ total+=w; hits.push(t1+" + "+t2); }
+    });});
+    return { score: Math.round(total*10)/10, hits: hits };
+  }
+
+  function counterBonus(candidate, enemy, counters){
+    var total=0, notes=[];
+    (counters||SYNTHETIC_COUNTERS).forEach(function(e){
+      if(e[0]===candidate.name && e[1]===enemy.name){ total+=e[2]; notes.push("counters "+enemy.name+" (+"+e[2]+")"); }
+      if(e[1]===candidate.name && e[0]===enemy.name){ total-=e[2]; notes.push("is countered by "+enemy.name+" (−"+e[2]+")"); }
+    });
+    /* Generic, data-driven rules so imported rosters still score sensibly. */
+    var ct=candidate.tags||[], et=enemy.tags||[];
+    if(ct.indexOf("peel")>=0 && et.indexOf("engage")>=0){ total+=0.8; notes.push("peel blunts "+enemy.name+"'s engage (+0.8)"); }
+    if(ct.indexOf("mobility")>=0 && et.indexOf("cc")>=0 && (enemy.cc||0)>=8){ total+=0.6; notes.push("mobility vs "+enemy.name+"'s heavy CC (+0.6)"); }
+    if(ct.indexOf("poke")>=0 && et.indexOf("tank")>=0){ total-=0.5; notes.push("poke is soaked by "+enemy.name+"'s frontline (−0.5)"); }
+    return { score: Math.round(total*10)/10, notes: notes };
+  }
+
+  function byName(pool){ var m={}; (pool||[]).forEach(function(x){ m[x.name]=x; }); return m; }
+  function resolve(names, pool){ var m=byName(pool); return (names||[]).filter(Boolean).map(function(n){ return m[n]; }).filter(Boolean); }
+
+  /* Fearless draft: anything picked (either side) in a completed game is out for the series. */
+  function fearlessBans(completedGames){
+    var out=[], seen={};
+    (completedGames||[]).forEach(function(g){
+      [].concat(g.bluePicks||[], g.redPicks||[]).forEach(function(n){
+        if(n && !seen[n]){ seen[n]=true; out.push(n); }
+      });
+    });
+    return out;
+  }
+
+  function unavailableNames(state){
+    var s={};
+    fearlessBans(state.completedGames).forEach(function(n){ s[n]="fearless-banned"; });
+    [].concat(state.bluePicks||[],state.redPicks||[],state.blueBans||[],state.redBans||[])
+      .filter(Boolean).forEach(function(n){ if(!s[n]) s[n]="already drafted"; });
+    return s;
+  }
+  function isAvailable(name, state){ return !unavailableNames(state)[name]; }
+
+  function neededRoles(picks, pool){
+    var filled={};
+    resolve(picks,pool).forEach(function(x){ (x.roles||[]).forEach(function(r){ filled[r]=true; }); });
+    return ROLES.filter(function(r){ return !filled[r]; });
+  }
+
+  function scorePick(candidate, allyNames, enemyNames, pool, counters){
+    var allies=resolve(allyNames,pool), enemies=resolve(enemyNames,pool);
+    var parts={ base:(candidate.power||5)*1.2, synergy:0, counter:0, composition:0, roleFit:0 };
+    var why=["base power "+(candidate.power||5)+"/10"];
+    allies.forEach(function(a){
+      var s=synergyBetween(candidate,a);
+      if(s.score){ parts.synergy+=s.score; why.push("synergy with "+a.name+": "+s.hits.join(", ")+" (+"+s.score+")"); }
+    });
+    enemies.forEach(function(e){
+      var cb=counterBonus(candidate,e,counters);
+      if(cb.score){ parts.counter+=cb.score; why=why.concat(cb.notes); }
+    });
+    /* Composition: damage balance + CC + curve. */
+    var dmg={AD:0,AP:0}; allies.forEach(function(a){ if(dmg[a.damage]!==undefined) dmg[a.damage]++; });
+    if(allies.length>=2){
+      if(dmg[candidate.damage]===0){ parts.composition+=2; why.push("adds missing "+candidate.damage+" damage (+2)"); }
+      else if(dmg[candidate.damage]>=3){ parts.composition-=1.5; why.push("team already heavy on "+candidate.damage+" (−1.5)"); }
+    }
+    var teamCC=allies.reduce(function(s,a){return s+(a.cc||0);},0);
+    if(allies.length>=2 && teamCC<10 && (candidate.cc||0)>=7){ parts.composition+=1.5; why.push("fixes low team CC ("+teamCC+") (+1.5)"); }
+    var teamLate=allies.reduce(function(s,a){return s+(a.late||0);},0);
+    if(allies.length>=2 && teamLate/allies.length>=7.5 && (candidate.early||0)>=7){ parts.composition+=1; why.push("early strength covers a scaling comp (+1)"); }
+    var need=neededRoles(allyNames,pool);
+    if((candidate.roles||[]).some(function(r){return need.indexOf(r)>=0;})){
+      parts.roleFit+=2.5; why.push("fills needed role: "+candidate.roles.join("/")+" (+2.5)");
+    } else if(allies.length){ parts.roleFit-=2; why.push("role already covered (−2)"); }
+    var total=parts.base+parts.synergy+parts.counter+parts.composition+parts.roleFit;
+    Object.keys(parts).forEach(function(k){ parts[k]=Math.round(parts[k]*10)/10; });
+    return { name:candidate.name, total:Math.round(total*10)/10, parts:parts, explanations:why };
+  }
+
+  function recommend(state, pool, opts){
+    opts=opts||{};
+    var ourPicks = state.ourSide==="Red" ? state.redPicks : state.bluePicks;
+    var theirPicks = state.ourSide==="Red" ? state.bluePicks : state.redPicks;
+    var unavail=unavailableNames(state);
+    return (pool||[])
+      .filter(function(x){ return !unavail[x.name]; })
+      .filter(function(x){ return !opts.role || opts.role==="All" || (x.roles||[]).indexOf(opts.role)>=0; })
+      .map(function(x){ return scorePick(x, ourPicks, theirPicks, pool, opts.counters); })
+      .sort(function(a,b){ return b.total-a.total || a.name.localeCompare(b.name); })
+      .slice(0, opts.limit||5);
+  }
+
+  /* Opponent tendency profiler over match history rows:
+     {side:'Blue'|'Red', firstPick, picks:[], bans:[], result:'W'|'L'} */
+  function tendencyProfile(matches){
+    matches=matches||[];
+    var games=matches.length, pickCount={}, banCount={}, firstCount={};
+    var blue=0, red=0, blueWins=0, redWins=0, wins=0;
+    matches.forEach(function(m){
+      if(m.side==="Blue"){ blue++; if(m.result==="W") blueWins++; }
+      if(m.side==="Red"){ red++; if(m.result==="W") redWins++; }
+      if(m.result==="W") wins++;
+      if(m.firstPick) firstCount[m.firstPick]=(firstCount[m.firstPick]||0)+1;
+      (m.picks||[]).filter(Boolean).forEach(function(n){ pickCount[n]=(pickCount[n]||0)+1; });
+      (m.bans||[]).filter(Boolean).forEach(function(n){ banCount[n]=(banCount[n]||0)+1; });
+    });
+    function ranked(counts){
+      return Object.keys(counts).map(function(n){
+        return { name:n, count:counts[n], rate: games? Math.round(counts[n]/games*1000)/10 : 0 };
+      }).sort(function(a,b){ return b.count-a.count || a.name.localeCompare(b.name); });
+    }
+    return {
+      games:games, wins:wins, winRate: games? Math.round(wins/games*1000)/10 : 0,
+      pickRates:ranked(pickCount), banRates:ranked(banCount), firstPicks:ranked(firstCount),
+      sideBias:{ blueGames:blue, redGames:red,
+        blueShare: games? Math.round(blue/games*1000)/10 : 0,
+        blueWinRate: blue? Math.round(blueWins/blue*1000)/10 : 0,
+        redWinRate: red? Math.round(redWins/red*1000)/10 : 0 }
+    };
+  }
+
+  /* --- CSV (quoted fields, # comment lines) --- */
+  function parseCSVRows(text){
+    var rows=[], row=[], field="", inQ=false, i, ch;
+    var lines=String(text||"").replace(/\r\n?/g,"\n").split("\n")
+      .filter(function(l){ return l.trim() && l.trim().charAt(0)!=="#"; });
+    var src=lines.join("\n");
+    for(i=0;i<src.length;i++){ ch=src[i];
+      if(inQ){ if(ch==='"'){ if(src[i+1]==='"'){ field+='"'; i++; } else inQ=false; } else field+=ch; }
+      else if(ch==='"') inQ=true;
+      else if(ch===","){ row.push(field); field=""; }
+      else if(ch==="\n"){ row.push(field); rows.push(row); row=[]; field=""; }
+      else field+=ch;
+    }
+    if(field!==""||row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+  function csvObjects(text){
+    var rows=parseCSVRows(text); if(!rows.length) return [];
+    var head=rows[0].map(function(h){ return h.trim(); });
+    return rows.slice(1).map(function(r){
+      var o={}; head.forEach(function(h,idx){ o[h]=(r[idx]||"").trim(); }); return o;
+    });
+  }
+  function num(v,d){ var n=parseFloat(v); return isNaN(n)? d : n; }
+  function splitList(v){ return String(v||"").split(/[|;]/).map(function(s){return s.trim();}).filter(Boolean); }
+
+  function parseChampionCSV(text){
+    return csvObjects(text).filter(function(o){ return o.name; }).map(function(o){
+      return { name:o.name,
+        roles: String(o.role||o.roles||"Mid").split(/[/|;]/).map(function(s){return s.trim();}).filter(Boolean),
+        power:num(o.power,5), early:num(o.early,5), late:num(o.late,5), cc:num(o.cc,5),
+        damage:(o.damage||"AD").toUpperCase()==="AP" ? "AP" : "AD",
+        tags: splitList(o.tags).map(function(t){return t.toLowerCase();}) };
+    });
+  }
+  function parseMatchCSV(text){
+    return csvObjects(text).filter(function(o){ return o.side||o.picks; }).map(function(o){
+      return { side:/^r/i.test(o.side||"") ? "Red" : "Blue",
+        firstPick:o.firstPick||o.first_pick||"", picks:splitList(o.picks),
+        bans:splitList(o.bans), result:(o.result||"").toUpperCase() };
+    });
+  }
+  function csvEscape(v){ v=String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+  function toCSV(rows){ return rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\n")+"\n"; }
+
+  function poolToCSV(pool){
+    var rows=[["name","role","power","early","late","cc","damage","tags"]];
+    (pool||[]).forEach(function(x){ rows.push([x.name,(x.roles||[]).join("/"),x.power,x.early,x.late,x.cc,x.damage,(x.tags||[]).join("|")]); });
+    return toCSV(rows);
+  }
+  function seriesToCSV(state){
+    var rows=[["game","team","action","slot","name"]];
+    function emit(game,team,action,list){ (list||[]).forEach(function(n,i){ if(n) rows.push([game,team,action,i+1,n]); }); }
+    (state.completedGames||[]).forEach(function(g,i){
+      emit(i+1,"Blue","pick",g.bluePicks); emit(i+1,"Red","pick",g.redPicks);
+      emit(i+1,"Blue","ban",g.blueBans); emit(i+1,"Red","ban",g.redBans);
+    });
+    var cur=(state.completedGames||[]).length+1;
+    emit(cur,"Blue","pick",state.bluePicks); emit(cur,"Red","pick",state.redPicks);
+    emit(cur,"Blue","ban",state.blueBans); emit(cur,"Red","ban",state.redBans);
+    return toCSV(rows);
+  }
+
+  /* Synthetic opponent history for the demo profiler (invented). */
+  var SYNTHETIC_HISTORY = [
+    {side:"Blue",firstPick:"Hookmaster",picks:["Bulwark Titan","Ember Charger","Void Weaver","Siege Marksman","Hookmaster"],bans:["Shadow Stalker","Arcane Artillery"],result:"W"},
+    {side:"Red",firstPick:"Shadow Stalker",picks:["Splitblade Duelist","Shadow Stalker","Blade Dancer","Gale Sharpshooter","Dawn Guardian"],bans:["Siege Marksman","Hookmaster"],result:"L"},
+    {side:"Blue",firstPick:"Hookmaster",picks:["Skyfall Bruiser","Stonebreaker","Ember Oracle","Powder Cannoneer","Hookmaster"],bans:["Void Weaver","Chrono Sage"],result:"W"},
+    {side:"Blue",firstPick:"Siege Marksman",picks:["Ironwood Sentinel","Grove Keeper","Chrono Sage","Siege Marksman","Lantern Keeper"],bans:["Shadow Stalker","Blade Dancer"],result:"W"},
+    {side:"Red",firstPick:"Void Weaver",picks:["Thorn Warden","Tide Hunter","Void Weaver","Void Archer","Thorncaller"],bans:["Hookmaster","Siege Marksman"],result:"L"},
+    {side:"Blue",firstPick:"Hookmaster",picks:["Bulwark Titan","Ember Charger","Frostbound Hexer","Starlight Ranger","Hookmaster"],bans:["Arcane Artillery","Mist Runner"],result:"W"}
+  ];
+
+  function emptyState(){
+    return { version:1, seriesName:"Playoff Semifinal — Best of 5", ourTeam:"Us", oppTeam:"Opponent",
+      ourSide:"Blue", bluePicks:[null,null,null,null,null], redPicks:[null,null,null,null,null],
+      blueBans:[null,null,null,null,null], redBans:[null,null,null,null,null],
+      completedGames:[], opponentHistory:[] };
+  }
+
+  return { ROLES:ROLES, SYNTHETIC_POOL:SYNTHETIC_POOL, SYNTHETIC_COUNTERS:SYNTHETIC_COUNTERS,
+    SYNTHETIC_HISTORY:SYNTHETIC_HISTORY, synergyBetween:synergyBetween, counterBonus:counterBonus,
+    fearlessBans:fearlessBans, unavailableNames:unavailableNames, isAvailable:isAvailable,
+    neededRoles:neededRoles, scorePick:scorePick, recommend:recommend,
+    tendencyProfile:tendencyProfile, parseCSVRows:parseCSVRows, parseChampionCSV:parseChampionCSV,
+    parseMatchCSV:parseMatchCSV, poolToCSV:poolToCSV, seriesToCSV:seriesToCSV, emptyState:emptyState };
+})();
+/* === CORE END === */
+
+if (typeof module !== "undefined" && module.exports) module.exports = DraftCore;
+
+/* ---------------- UI (browser only) ---------------- */
+if (typeof document !== "undefined") (function () {
+  var pool = DraftCore.SYNTHETIC_POOL.slice();
+  var state = DraftCore.emptyState();
+  var mode = "bluePick", roleFilter = "All";
+  try { var saved = localStorage.getItem("draftboard-v1");
+    if (saved) { var p = JSON.parse(saved); if (p.state) state = p.state; if (p.pool && p.pool.length) pool = p.pool; }
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];}); }
+  function status(msg){ $("status").textContent = msg; }
+  function save(){ try{ localStorage.setItem("draftboard-v1", JSON.stringify({state:state,pool:pool})); }catch(e){} }
+
+  function slotsHTML(list, kind){
+    return list.map(function(n,i){
+      var label = kind.indexOf("Ban")>=0 ? "Ban "+(i+1) : DraftCore.ROLES[i];
+      return '<div class="slot'+(n?" filled":"")+'"><span><span class="role">'+label+'</span><br>'+(n?esc(n):'<span class="note">— empty —</span>')+'</span>'+
+        (n?'<button data-clear="'+kind+':'+i+'" aria-label="Clear slot">✕</button>':"")+"</div>";
+    }).join("");
+  }
+
+  function render(){
+    $("seriesName").value=state.seriesName; $("ourTeam").value=state.ourTeam;
+    $("oppTeam").value=state.oppTeam; $("ourSide").value=state.ourSide;
+    $("gameLabel").innerHTML = "Game <strong>"+(state.completedGames.length+1)+"</strong> · "+
+      esc(state.ourTeam)+" on <strong>"+esc(state.ourSide)+"</strong> vs "+esc(state.oppTeam)+
+      " · "+state.completedGames.length+" game(s) completed";
+    var fb = DraftCore.fearlessBans(state.completedGames);
+    $("fearlessTray").innerHTML = fb.length ? fb.map(function(n){return "<span>"+esc(n)+"</span>";}).join("")
+      : '<span style="text-decoration:none;background:none;border:none;color:var(--muted)">None yet — complete a game first.</span>';
+    $("blueSlots").innerHTML=slotsHTML(state.bluePicks,"bluePicks");
+    $("redSlots").innerHTML=slotsHTML(state.redPicks,"redPicks");
+    $("blueBanSlots").innerHTML=slotsHTML(state.blueBans,"blueBans");
+    $("redBanSlots").innerHTML=slotsHTML(state.redBans,"redBans");
+    document.querySelectorAll("[data-clear]").forEach(function(b){
+      b.onclick=function(){ var p=b.getAttribute("data-clear").split(":"); state[p[0]][+p[1]]=null; render(); };
+    });
+    /* pool */
+    var unavail=DraftCore.unavailableNames(state), q=($("search").value||"").toLowerCase();
+    var shown=pool.filter(function(x){
+      return (roleFilter==="All"||x.roles.indexOf(roleFilter)>=0) &&
+        (!q || (x.name+" "+x.roles.join(" ")+" "+x.damage+" "+x.tags.join(" ")).toLowerCase().indexOf(q)>=0);
+    });
+    $("poolCount").textContent="— "+shown.length+" shown, "+pool.length+" total";
+    $("pool").innerHTML=shown.map(function(x){
+      var why=unavail[x.name];
+      return '<button class="card'+(why?" disabled":"")+'" data-pick="'+esc(x.name)+'" '+(why?"disabled":"")+'>'+
+        '<span class="name">'+esc(x.name)+'</span><div class="meta">'+esc(x.roles.join("/"))+" · "+x.damage+
+        " · PWR "+x.power+" · CC "+x.cc+"<br>Early "+x.early+" / Late "+x.late+
+        (why?'<br><span class="warn">'+esc(why)+"</span>":"")+"</div>"+
+        x.tags.map(function(t){return '<span class="tag">'+esc(t)+"</span>";}).join("")+"</button>";
+    }).join("") || '<p class="note">No archetypes match.</p>';
+    document.querySelectorAll("[data-pick]").forEach(function(card){
+      card.onclick=function(){ assign(card.getAttribute("data-pick")); };
+    });
+    /* recommendations */
+    $("recFor").textContent = state.ourTeam+" ("+state.ourSide+") next pick";
+    var recs=DraftCore.recommend(state,pool,{role:roleFilter,limit:5});
+    $("recs").innerHTML = recs.length ? recs.map(function(r,i){
+      return '<div class="rec"><span class="score">'+r.total+'</span><strong>'+(i+1)+". "+esc(r.name)+"</strong>"+
+        '<div class="note">synergy '+r.parts.synergy+" · counter "+r.parts.counter+" · comp "+r.parts.composition+" · role "+r.parts.roleFit+"</div>"+
+        "<ul>"+r.explanations.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul></div>";
+    }).join("") : '<p class="note">Nothing available to recommend.</p>';
+    renderTendency(); renderHistory(); save();
+  }
+
+  function tableHTML(title, rows, limit){
+    if(!rows.length) return "";
+    return "<h3>"+title+"</h3><table><tr><th>Name</th><th>Count</th><th>Rate</th><th></th></tr>"+
+      rows.slice(0,limit||6).map(function(r){
+        return "<tr><td>"+esc(r.name)+"</td><td>"+r.count+"</td><td>"+r.rate+'%</td><td><div class="bar"><i style="width:'+Math.min(100,r.rate)+'%"></i></div></td></tr>';
+      }).join("")+"</table>";
+  }
+  function renderTendency(){
+    var hist=state.opponentHistory||[];
+    if(!hist.length){ $("tendencyNote").textContent="No opponent history loaded. Load the synthetic sample or import a match-history CSV.";
+      $("tendency").innerHTML=""; return; }
+    var t=DraftCore.tendencyProfile(hist);
+    $("tendencyNote").innerHTML="<strong>"+esc(state.oppTeam)+"</strong>: "+t.games+" games · win rate "+t.winRate+
+      "% · Blue "+t.sideBias.blueGames+"g ("+t.sideBias.blueShare+"%, WR "+t.sideBias.blueWinRate+"%) · Red "+
+      t.sideBias.redGames+"g (WR "+t.sideBias.redWinRate+"%)"+
+      (t.sideBias.blueShare>=65?' <span class="warn">⚠ strong Blue-side preference — consider taking Blue away / banning their first-pick.</span>':"");
+    $("tendency").innerHTML=tableHTML("Most picked",t.pickRates)+tableHTML("First-pick patterns",t.firstPicks)+tableHTML("Most banned against / by them",t.banRates);
+  }
+  function renderHistory(){
+    $("history").innerHTML = state.completedGames.length ? state.completedGames.map(function(g,i){
+      return "<h3>Game "+(i+1)+"</h3><p class='note'>🔵 "+g.bluePicks.filter(Boolean).map(esc).join(", ")+
+        "<br>🔴 "+g.redPicks.filter(Boolean).map(esc).join(", ")+"</p>";
+    }).join("") : '<p class="note">No completed games yet.</p>';
+  }
+
+  function assign(name){
+    if(!DraftCore.isAvailable(name,state)){ status(name+" is unavailable (fearless-banned or already drafted)."); return; }
+    var list=state[mode+"s"]; /* bluePick -> bluePicks */
+    var idx=list.indexOf(null);
+    if(idx<0){ status("That side is full — clear a slot first."); return; }
+    list[idx]=name; status(name+" → "+mode.replace(/([A-Z])/g," $1")+" slot "+(idx+1)+"."); render();
+  }
+
+  /* controls */
+  $("roleTabs").innerHTML=["All"].concat(DraftCore.ROLES).map(function(r){
+    return '<button data-role="'+r+'"'+(r==="All"?' class="active"':"")+">"+r+"</button>";
+  }).join("");
+  document.querySelectorAll("[data-role]").forEach(function(b){ b.onclick=function(){
+    roleFilter=b.getAttribute("data-role");
+    document.querySelectorAll("[data-role]").forEach(function(x){x.classList.toggle("active",x===b);}); render(); }; });
+  document.querySelectorAll("#modeRow button").forEach(function(b){ b.onclick=function(){
+    mode=b.getAttribute("data-mode");
+    document.querySelectorAll("#modeRow button").forEach(function(x){x.classList.toggle("active",x===b);}); }; });
+  $("search").oninput=render;
+  ["seriesName","ourTeam","oppTeam"].forEach(function(id){ $(id).oninput=function(){ state[id]=$(id).value; render(); }; });
+  $("ourSide").onchange=function(){ state.ourSide=$("ourSide").value; render(); };
+
+  $("completeGameBtn").onclick=function(){
+    var picks=state.bluePicks.filter(Boolean).length+state.redPicks.filter(Boolean).length;
+    if(!picks){ status("Draft at least one pick before completing the game."); return; }
+    state.completedGames.push({bluePicks:state.bluePicks.slice(),redPicks:state.redPicks.slice(),
+      blueBans:state.blueBans.slice(),redBans:state.redBans.slice()});
+    state.bluePicks=[null,null,null,null,null]; state.redPicks=[null,null,null,null,null];
+    state.blueBans=[null,null,null,null,null]; state.redBans=[null,null,null,null,null];
+    status("Game "+state.completedGames.length+" archived. Fearless bans now apply to all picks from it."); render();
+  };
+  $("undoGameBtn").onclick=function(){
+    var g=state.completedGames.pop(); if(!g){ status("No completed game to undo."); return; }
+    state.bluePicks=g.bluePicks; state.redPicks=g.redPicks; state.blueBans=g.blueBans; state.redBans=g.redBans;
+    status("Last game restored to the board; its fearless bans lifted."); render();
+  };
+  $("clearBoardBtn").onclick=function(){
+    state.bluePicks=[null,null,null,null,null]; state.redPicks=[null,null,null,null,null];
+    state.blueBans=[null,null,null,null,null]; state.redBans=[null,null,null,null,null]; render();
+  };
+  $("resetBtn").onclick=function(){
+    if(!confirm("Reset the whole series (history and board)?")) return;
+    var hist=state.opponentHistory; state=DraftCore.emptyState(); state.opponentHistory=hist; render();
+  };
+  $("loadSampleHistoryBtn").onclick=function(){
+    state.opponentHistory=DraftCore.SYNTHETIC_HISTORY.slice();
+    status("Loaded SYNTHETIC opponent history ("+state.opponentHistory.length+" invented games)."); render();
+  };
+
+  function download(filename, text, type){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+    a.download=filename; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+  }
+  $("exportJsonBtn").onclick=function(){ download("draftboard-series.json", JSON.stringify({state:state,pool:pool},null,2), "application/json"); };
+  $("exportCsvBtn").onclick=function(){ download("draftboard-series.csv", DraftCore.seriesToCSV(state), "text/csv"); };
+  $("exportPoolBtn").onclick=function(){ download("draftboard-pool.csv", DraftCore.poolToCSV(pool), "text/csv"); };
+
+  $("fileInput").onchange=function(){
+    var f=$("fileInput").files[0]; if(!f) return;
+    f.text().then(function(text){
+      try{
+        if(/\.json$/i.test(f.name)){ var p=JSON.parse(text);
+          if(p.state) state=p.state; else if(p.bluePicks) state=p;
+          if(p.pool&&p.pool.length) pool=p.pool;
+          status("Imported series JSON from "+f.name+".");
+        } else if(/first_?pick|side/i.test(text.split("\n").filter(function(l){return l.trim()&&l.trim()[0]!=="#";})[0]||"")){
+          state.opponentHistory=DraftCore.parseMatchCSV(text);
+          status("Imported opponent history: "+state.opponentHistory.length+" games.");
+        } else {
+          var champs=DraftCore.parseChampionCSV(text);
+          if(!champs.length) throw new Error("no champion rows found");
+          pool=champs; status("Imported roster: "+champs.length+" entries from "+f.name+".");
+        }
+        render();
+      }catch(e){ status("Import failed: "+e.message); }
+    });
+  };
+
+  $("printBtn").onclick=function(){
+    var fb=DraftCore.fearlessBans(state.completedGames);
+    var t=DraftCore.tendencyProfile(state.opponentHistory||[]);
+    var recs=DraftCore.recommend(state,pool,{limit:5});
+    function list(a){ return a.filter(Boolean).map(esc).join(", ")||"—"; }
+    $("printReport").innerHTML="<h1>Scouting Report — "+esc(state.seriesName)+"</h1>"+
+      "<p>"+esc(state.ourTeam)+" vs "+esc(state.oppTeam)+" · Game "+(state.completedGames.length+1)+
+      " · We are on "+esc(state.ourSide)+"</p>"+
+      "<h2>Fearless-banned (picked earlier in series)</h2><p>"+(fb.map(esc).join(", ")||"None")+"</p>"+
+      "<h2>Current draft</h2><p>Blue picks: "+list(state.bluePicks)+"<br>Red picks: "+list(state.redPicks)+
+      "<br>Blue bans: "+list(state.blueBans)+"<br>Red bans: "+list(state.redBans)+"</p>"+
+      "<h2>Recommended next picks</h2><ol>"+recs.map(function(r){
+        return "<li><strong>"+esc(r.name)+"</strong> ("+r.total+") — "+r.explanations.map(esc).join("; ")+"</li>"; }).join("")+"</ol>"+
+      (t.games? "<h2>Opponent tendencies ("+t.games+" games, WR "+t.winRate+"%)</h2>"+
+        "<p>Blue share "+t.sideBias.blueShare+"% · Blue WR "+t.sideBias.blueWinRate+"% · Red WR "+t.sideBias.redWinRate+"%</p>"+
+        "<p>Most picked: "+t.pickRates.slice(0,6).map(function(r){return esc(r.name)+" "+r.rate+"%";}).join(", ")+"</p>"+
+        "<p>First picks: "+t.firstPicks.slice(0,6).map(function(r){return esc(r.name)+" ×"+r.count;}).join(", ")+"</p>" : "")+
+      "<p><em>Generated by DraftBoard. Bundled archetype data is synthetic; verify against your own scouting data.</em></p>";
+    window.print();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
