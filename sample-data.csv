@@ -1,0 +1,33 @@
+# DraftBoard sample roster — SYNTHETIC DATA: generic archetype names and invented stats.
+# Not real game data. Replace with your own roster: name,role,power,early,late,cc,damage,tags (tags separated by |)
+name,role,power,early,late,cc,damage,tags
+Bulwark Titan,Top,7,6,7,9,AD,tank|engage|cc|teamfight
+Splitblade Duelist,Top,8,7,8,3,AD,split|dps|mobility
+Thorn Warden,Top,6,5,8,7,AP,tank|cc|peel
+Skyfall Bruiser,Top,8,8,6,6,AD,engage|burst|mobility
+Ironwood Sentinel,Top,6,4,9,8,AP,tank|peel|scaling|cc
+Rift Reaver,Top,7,9,5,4,AD,early|burst|pick
+Shadow Stalker,Jungle,8,9,5,4,AD,early|pick|burst|mobility
+Grove Keeper,Jungle,6,5,8,8,AP,cc|peel|teamfight|heal
+Ember Charger,Jungle,7,8,6,7,AD,engage|cc|early
+Tide Hunter,Jungle,7,7,7,6,AP,pick|mobility|burst
+Stonebreaker,Jungle,7,6,7,9,AD,tank|engage|cc
+Mist Runner,Jungle,6,6,8,5,AP,scaling|dps|mobility
+Arcane Artillery,Mid,8,5,9,4,AP,poke|scaling|dps
+Void Weaver,Mid,8,6,8,7,AP,burst|cc|pick
+Blade Dancer,Mid,8,7,7,3,AD,mobility|burst|dps
+Chrono Sage,Mid,7,5,9,8,AP,cc|peel|scaling|shield
+Ember Oracle,Mid,7,8,6,6,AP,early|poke|burst
+Frostbound Hexer,Mid,6,6,8,9,AP,cc|peel|poke
+Siege Marksman,Bottom,8,4,10,2,AD,scaling|dps|poke
+Gale Sharpshooter,Bottom,7,7,7,4,AD,mobility|dps|early
+Void Archer,Bottom,7,5,9,5,AP,scaling|poke|dps
+Powder Cannoneer,Bottom,8,6,8,3,AD,burst|teamfight|dps
+Starlight Ranger,Bottom,6,8,6,6,AD,early|cc|pick
+Venom Spitter,Bottom,7,7,7,3,AP,dps|poke|early
+Dawn Guardian,Support,6,6,7,7,AP,peel|shield|heal|cc
+Wave Mender,Support,6,5,8,6,AP,heal|peel|scaling
+Hookmaster,Support,7,9,5,9,AD,pick|cc|early|engage
+Lantern Keeper,Support,6,6,8,7,AP,shield|peel|cc
+Thorncaller,Support,6,7,7,8,AP,cc|poke|pick
+Aegis Herald,Support,7,5,8,8,AD,engage|tank|shield|teamfight
